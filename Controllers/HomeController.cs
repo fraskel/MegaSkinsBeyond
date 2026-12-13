@@ -234,9 +234,13 @@ public class HomeController : ControllerBase
 
         .controls {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 1.5rem;
             margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
         }
 
         .control-group {
@@ -402,6 +406,21 @@ public class HomeController : ControllerBase
 
                 <hr class=""divider"">
 
+                <!-- Isometric Head -->
+                <div class=""endpoint-section"">
+                    <div class=""endpoint-info"">
+                        <h2>Isometric Head</h2>
+                        <p class=""endpoint-desc"">The player's head as an isometric cube on a transparent background. Rotate it with <code>yaw</code> and <code>pitch</code>. Defaults to 256px.</p>
+                        <div class=""code-block"">
+                            <span class=""code-line""><span class=""method"">GET</span><span class=""url"">/isohead/{username}?size={pixels}&amp;yaw=-45&amp;pitch=35</span></span>
+                            <span class=""code-line""><span class=""method"">GET</span><span class=""url"">/isohead/{username}/{size}.png</span></span>
+                        </div>
+                    </div>
+                    <img src=""/isohead/MegalodonUwU?size=180"" alt=""Isometric Head Preview"" class=""preview-image"">
+                </div>
+
+                <hr class=""divider"">
+
                 <!-- 3D Profile Picture -->
                 <div class=""endpoint-section"">
                     <div class=""endpoint-info"">
@@ -491,6 +510,7 @@ public class HomeController : ControllerBase
                             <tr><td><code>scale</code></td><td>Zoom the character inside the image, from <code>0.1</code> to <code>4</code> (default <code>1</code>). The image keeps its size: below 1 shrinks the character, above 1 zooms in and crops the edges. The background stays transparent.</td><td>Avatar, bust, body, 3dpfp</td></tr>
                             <tr><td><code>x</code>, <code>y</code></td><td>Move the character by whole pixels, <code>-2048</code> to <code>2048</code> (default <code>0</code>). Positive <code>x</code> moves right, positive <code>y</code> moves down. Applied after <code>scale</code>.</td><td>Avatar, bust, body, 3dpfp</td></tr>
                             <tr><td><code>model</code></td><td><code>slim</code> or <code>classic</code>. Forces the arm model; by default it comes from the skin source, then from the texture.</td><td>Bust, body, 3dpfp</td></tr>
+                            <tr><td><code>yaw</code>, <code>pitch</code></td><td>Rotate the camera in degrees. <code>yaw</code> -360 to 360 turns around the player, <code>pitch</code> -90 to 90 looks down (positive) or up. Defaults: -38 / 33 for 3dpfp, -45 / 35.264 for isohead.</td><td>3dpfp, isohead</td></tr>
                             <tr><td><code>priority</code></td><td>Source order as digits: <code>1</code> Mojang, <code>2</code> Ely.by, <code>3</code> TLauncher, <code>4</code> SKMedix. <code>?priority=213</code> tries Ely.by, then Mojang, then TLauncher. Sources you leave out still run afterwards as fallbacks. Default is Mojang first. Repeated or unknown digits return 400.</td><td>Every endpoint, including the 3D viewer</td></tr>
                             <tr><td><code>default</code></td><td><code>404</code> returns 404 for unknown players instead of the default skin.</td><td>Every endpoint except the 3D viewer</td></tr>
                             <tr><td><code>animation</code></td><td><code>walk</code> (default), <code>run</code>, <code>idle</code>, <code>wave</code>, <code>fly</code>, <code>crouch</code>, <code>none</code></td><td>3D viewer</td></tr>
@@ -514,32 +534,17 @@ public class HomeController : ControllerBase
                         <input type=""text"" id=""pg-username"" value=""MegalodonUwU"" placeholder=""Minecraft or Ely.by username"">
                     </div>
                     <div class=""control-group"">
-                        <label for=""pg-size"">Size (px)</label>
-                        <input type=""number"" id=""pg-size"" value=""180"" min=""8"" max=""512"">
-                    </div>
-                    <div class=""control-group"">
                         <label for=""pg-type"">Type</label>
                         <select id=""pg-type"">
                             <option value=""avatar"">Avatar</option>
                             <option value=""bust"">Bust</option>
                             <option value=""3dpfp"">3D Profile Picture</option>
+                            <option value=""isohead"">Isometric Head</option>
                             <option value=""body"">Body (Front)</option>
                             <option value=""body/back"">Body (Back)</option>
                             <option value=""skin"">Raw Skin</option>
                             <option value=""3d"">3D Viewer</option>
                         </select>
-                    </div>
-                    <div class=""control-group"">
-                        <label for=""pg-scale"">Scale (0.1 to 4)</label>
-                        <input type=""number"" id=""pg-scale"" value=""1"" min=""0.1"" max=""4"" step=""0.1"">
-                    </div>
-                    <div class=""control-group"">
-                        <label for=""pg-x"">Offset X (px)</label>
-                        <input type=""number"" id=""pg-x"" value=""0"" step=""5"">
-                    </div>
-                    <div class=""control-group"">
-                        <label for=""pg-y"">Offset Y (px)</label>
-                        <input type=""number"" id=""pg-y"" value=""0"" step=""5"">
                     </div>
                     <div class=""control-group"">
                         <label for=""pg-model"">Arm model</label>
@@ -550,8 +555,33 @@ public class HomeController : ControllerBase
                         </select>
                     </div>
                     <div class=""control-group"">
-                        <label for=""pg-priority"">Priority (1 Mojang, 2 Ely.by, 3 TLauncher, 4 SKMedix)</label>
+                        <label for=""pg-size"">Size (px)</label>
+                        <input type=""number"" id=""pg-size"" value=""180"" min=""8"" max=""512"">
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-priority"">Priority</label>
                         <input type=""text"" id=""pg-priority"" value="""" placeholder=""e.g. 213"" maxlength=""4"" inputmode=""numeric"">
+                        <small style=""color: var(--text-secondary); font-size: 0.75rem;"">1 Mojang, 2 Ely.by, 3 TLauncher, 4 SKMedix</small>
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-x"">Offset X (px)</label>
+                        <input type=""number"" id=""pg-x"" value=""0"" step=""5"">
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-y"">Offset Y (px)</label>
+                        <input type=""number"" id=""pg-y"" value=""0"" step=""5"">
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-yaw"">Yaw (-360 to 360&deg;)</label>
+                        <input type=""number"" id=""pg-yaw"" value="""" placeholder=""default"" min=""-360"" max=""360"" step=""5"">
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-pitch"">Pitch (-90 to 90&deg;)</label>
+                        <input type=""number"" id=""pg-pitch"" value="""" placeholder=""default"" min=""-90"" max=""90"" step=""5"">
+                    </div>
+                    <div class=""control-group"">
+                        <label for=""pg-scale"">Scale (0.1 to 4)</label>
+                        <input type=""number"" id=""pg-scale"" value=""1"" min=""0.1"" max=""4"" step=""0.1"">
                     </div>
                 </div>
 
@@ -588,7 +618,7 @@ public class HomeController : ControllerBase
 
         // Wait for typing to pause; otherwise every partial name becomes a Mojang lookup.
         let updateTimer;
-        ['pg-username', 'pg-size', 'pg-type', 'pg-model', 'pg-priority', 'pg-scale', 'pg-x', 'pg-y'].forEach(id => {
+        ['pg-username', 'pg-size', 'pg-type', 'pg-model', 'pg-priority', 'pg-scale', 'pg-x', 'pg-y', 'pg-yaw', 'pg-pitch'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => {
                 clearTimeout(updateTimer);
                 updateTimer = setTimeout(updatePlayground, 350);
@@ -619,7 +649,7 @@ public class HomeController : ControllerBase
             document.getElementById('pg-size').disabled = sizeless;
 
             // model only affects the rendered bodies; priority affects every endpoint
-            const modelAware = ['bust', 'body', 'body/back', '3dpfp'].includes(type);
+            const modelAware = ['bust', 'body', 'body/back', '3dpfp', 'isohead'].includes(type);
             document.getElementById('pg-model').disabled = !modelAware;
             document.getElementById('pg-model').parentElement.style.opacity = modelAware ? '1' : '0.5';
 
@@ -642,6 +672,14 @@ public class HomeController : ControllerBase
                     if (v && Number(v) !== 0) params.set(k, v);
                 });
             }
+            // camera angles only apply to the 3D renders; blank keeps the default angle
+            const angled = type === '3dpfp' || type === 'isohead';
+            ['yaw', 'pitch'].forEach(k => {
+                const el = document.getElementById('pg-' + k);
+                el.disabled = !angled;
+                el.parentElement.style.opacity = angled ? '1' : '0.5';
+                if (angled && el.value !== '') params.set(k, el.value);
+            });
             const priority = document.getElementById('pg-priority').value.trim();
             if (priority) params.set('priority', priority);
             const query = params.toString() ? `?${params}` : '';
@@ -699,7 +737,7 @@ public class HomeController : ControllerBase
             
             // Check all possible API paths and extract username
             // Order matters - check longer prefixes first (body/back before body)
-            string[] prefixes = ["avatar/", "head/", "skin/", "bust/", "3dpfp/", "body/back/", "body/", "download/", "3d/"];
+            string[] prefixes = ["avatar/", "head/", "skin/", "bust/", "3dpfp/", "isohead/", "body/back/", "body/", "download/", "3d/"];
             
             foreach (var prefix in prefixes)
             {
